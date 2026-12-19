@@ -1,0 +1,108 @@
+import { Schema, model } from "mongoose";
+
+import { Role } from "@easybuy/common";
+
+import { AccountStatus } from "../../../domain/enums/AccountStatus";
+
+interface AccountDocument {
+
+    name: string;
+
+    email: string;
+
+    phone?: string;
+
+    passwordHash: string;
+
+    role: Role;
+
+    status: AccountStatus;
+
+    isEmailVerified: boolean;
+
+    lastLoginAt?: Date;
+
+    passwordChangedAt?: Date;
+
+    createdAt: Date;
+
+    updatedAt: Date;
+
+    deletedAt?: Date;
+}
+
+const accountSchema = new Schema<AccountDocument>(
+    {
+        name: {
+            type: String,
+            required: true,
+            trim: true
+        },
+
+        email: {
+            type: String,
+            required: true,
+            unique: true,
+            lowercase: true,
+            trim: true
+        },
+
+        phone: {
+            type: String,
+            unique: true,
+            sparse: true,
+            trim: true
+        },
+
+        passwordHash: {
+            type: String,
+            required: true,
+            select: false
+        },
+
+        role: {
+            type: String,
+            enum: Object.values(Role),
+            required: true
+        },
+
+        status: {
+            type: String,
+            enum: Object.values(AccountStatus),
+            default: AccountStatus.PENDING_VERIFICATION
+        },
+
+        isEmailVerified: {
+            type: Boolean,
+            default: false
+        },
+
+        lastLoginAt: {
+            type: Date
+        },
+
+        passwordChangedAt: {
+            type: Date
+        },
+
+        deletedAt: {
+            type: Date
+        }
+    },
+
+    {
+        timestamps: true,
+        versionKey: false,
+        collection: "accounts"
+    }
+);
+
+accountSchema.index({
+    role: 1,
+    status: 1
+});
+
+export const AccountModel = model<AccountDocument>(
+    "Account",
+    accountSchema
+);
