@@ -10,7 +10,7 @@ import { AccountStatus } from "../../domain/enums/AccountStatus";
 
 import { AppError } from "../../domain/errors/AppError";
 
-import { AccountModel } from "../database /models/AccountModel";
+import { AccountModel } from "../database/models/AccountModel";
 
 type AccountMongoDocument = HydratedDocument< InstanceType<typeof AccountModel> >
 

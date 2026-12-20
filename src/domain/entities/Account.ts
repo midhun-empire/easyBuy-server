@@ -13,6 +13,11 @@ export interface Account {
     isEmailVerified: boolean;
     lastLoginAt?: Date;
     passwordChangedAt?: Date;
+    approvedBy?: string | null;
+    approvedAt?: Date | null;
+    rejectedBy?: string | null;
+    rejectedAt?: Date | null;
+    rejectionReason?: string | null;
     createdAt: Date;
     updatedAt: Date;
     deletedAt?: Date;

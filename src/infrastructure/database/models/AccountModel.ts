@@ -22,6 +22,16 @@ interface AccountDocument {
 
     lastLoginAt?: Date;
 
+    approvedBy?: string | null;
+
+    approvedAt?: Date | null;
+
+    rejectedBy?: string | null;
+
+    rejectedAt?: Date | null;
+
+    rejectionReason?: string | null;
+
     passwordChangedAt?: Date;
 
     createdAt: Date;
@@ -76,6 +86,46 @@ const accountSchema = new Schema<AccountDocument>(
             type: Boolean,
             default: false
         },
+        approvedBy: {
+
+            type: String,
+
+            default: null
+
+        },
+        approvedAt: {
+
+            type: Date,
+
+            default: null
+
+        },
+
+        rejectedBy: {
+
+            type: String,
+
+            default: null
+
+        },
+
+        rejectedAt: {
+
+            type: Date,
+
+            default: null
+
+        },
+
+        rejectionReason: {
+
+            type: String,
+
+            default: null,
+
+            maxlength: 500
+
+        },
 
         lastLoginAt: {
             type: Date
@@ -99,7 +149,8 @@ const accountSchema = new Schema<AccountDocument>(
 
 accountSchema.index({
     role: 1,
-    status: 1
+    status: 1,
+    createdAt: -1
 });
 
 export const AccountModel = model<AccountDocument>(

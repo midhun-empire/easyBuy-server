@@ -126,3 +126,9 @@ export const refreshTokenSchema = z
         /^[0-9a-f-]{36}\.[0-9a-f]{64}$/i,
         "Invalid refresh token"
     );
+
+    export const sessionRoleSchema = z.object({
+
+    role: z.nativeEnum(Role)
+
+});

@@ -9,11 +9,11 @@ import { env } from "./infrastructure/config/env";
 import {
     connectMongoDB,
     disconnectMongoDB
-} from "./infrastructure/database /mongoDb";
+} from "./infrastructure/database/mongoDb";
 
 import {
     AccountModel
-} from "./infrastructure/database /models/AccountModel";
+} from "./infrastructure/database/models/AccountModel";
 
 import {
     connectRedis,

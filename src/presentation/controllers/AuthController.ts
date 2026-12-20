@@ -1,10 +1,8 @@
-import type { Request,   Response} from "express";
+import type { Request, Response } from "express";
 
 import { injectable } from "tsyringe";
 
 import { Role } from "@easybuy/common";
-
-import { env } from "../../infrastructure/config/env";
 
 import { AppError } from "../../domain/errors/AppError";
 
@@ -12,7 +10,9 @@ import {
     RegisterUseCase
 } from "../../application/use-cases/RegisterUseCase";
 
-import { LoginUseCase } from "../../application/use-cases/loginUseCase";
+import {
+    LoginUseCase
+} from "../../application/use-cases/loginUseCase";
 
 import {
     VerifyOtpUseCase
@@ -39,29 +39,55 @@ import {
 } from "../../application/use-cases/logoutUseCase";
 
 import type {
+
     RegisterRequestDTO,
+
     LoginRequestDTO,
+
     VerifyOtpRequestDTO,
+
     ResendOtpRequestDTO,
+
     ForgotPasswordRequestDTO,
+
     ResetPasswordRequestDTO
+
 } from "../../application/dto/authDto";
 
 import {
-    refreshTokenSchema
+
+    refreshTokenSchema,
+
+    sessionRoleSchema
+
 } from "../validators/authValidator";
+
+import {
+
+    setRefreshCookie,
+
+    getRefreshCookie,
+
+    clearRefreshCookie
+
+} from "../utils/authCookies";
 
 
 type RegistrationRole =
+
     | Role.USER
+
     | Role.VENDOR
+
     | Role.DELIVERY_AGENT;
 
 
 @injectable()
 export class AuthController {
 
+
     constructor(
+
         private readonly registerUseCase: RegisterUseCase,
 
         private readonly loginUseCase: LoginUseCase,
@@ -77,71 +103,46 @@ export class AuthController {
         private readonly refreshTokenUseCase: RefreshTokenUseCase,
 
         private readonly logoutUseCase: LogoutUseCase
+
     ) {}
 
 
     // ========================================
-    // Cookie configuration
+    // Validate role-specific refresh token
     // ========================================
 
-    private readonly cookieName = "refreshToken";
-
-    private readonly cookieOptions = {
-        httpOnly: true,
-
-        secure: env.NODE_ENV === "production",
-
-        sameSite: "strict" as const,
-
-        path: "/api/v1/auth"
-    };
-
-
-    private setRefreshTokenCookie(
-        res: Response,
-        refreshToken: string
-    ): void {
-
-        res.cookie(
-            this.cookieName,
-            refreshToken,
-            {
-                ...this.cookieOptions,
-
-                maxAge: env.REFRESH_TOKEN_TTL * 1000
-            }
-        );
-    }
-
-
-    private clearRefreshTokenCookie(
-        res: Response
-    ): void {
-
-        res.clearCookie(
-            this.cookieName,
-            this.cookieOptions
-        );
-    }
-
-
     private getRefreshToken(
-        req: Request
+
+        req: Request,
+
+        role: Role
+
     ): string {
 
-        const result = refreshTokenSchema.safeParse(
-            req.cookies?.[this.cookieName]
-        );
+
+        const refreshToken =
+            getRefreshCookie(req, role);
+
+
+        const result =
+            refreshTokenSchema.safeParse(refreshToken);
+
 
         if (!result.success) {
 
             throw new AppError(
+
                 "Invalid or missing refresh token",
+
                 "INVALID_REFRESH_TOKEN"
+
             );
+
         }
 
+
         return result.data;
+
     }
 
 
@@ -150,10 +151,15 @@ export class AuthController {
     // ========================================
 
     private async register(
+
         req: Request,
+
         res: Response,
+
         role: RegistrationRole
+
     ): Promise<void> {
+
 
         const dto: RegisterRequestDTO = {
 
@@ -168,10 +174,13 @@ export class AuthController {
             confirmPassword: req.body.confirmPassword,
 
             role
+
         };
+
 
         const account =
             await this.registerUseCase.execute(dto);
+
 
         res.status(201).json({
 
@@ -181,7 +190,9 @@ export class AuthController {
                 "Registration successful. Please verify your email.",
 
             data: account
+
         });
+
     }
 
 
@@ -190,11 +201,24 @@ export class AuthController {
     // ========================================
 
     registerUser = async (
+
         req: Request,
+
         res: Response
+
     ): Promise<void> => {
 
-        await this.register(req, res, Role.USER);
+
+        await this.register(
+
+            req,
+
+            res,
+
+            Role.USER
+
+        );
+
     };
 
 
@@ -203,11 +227,24 @@ export class AuthController {
     // ========================================
 
     registerVendor = async (
+
         req: Request,
+
         res: Response
+
     ): Promise<void> => {
 
-        await this.register(req, res, Role.VENDOR);
+
+        await this.register(
+
+            req,
+
+            res,
+
+            Role.VENDOR
+
+        );
+
     };
 
 
@@ -216,15 +253,24 @@ export class AuthController {
     // ========================================
 
     registerDeliveryAgent = async (
+
         req: Request,
+
         res: Response
+
     ): Promise<void> => {
 
+
         await this.register(
+
             req,
+
             res,
+
             Role.DELIVERY_AGENT
+
         );
+
     };
 
 
@@ -233,9 +279,13 @@ export class AuthController {
     // ========================================
 
     login = async (
+
         req: Request,
+
         res: Response
+
     ): Promise<void> => {
+
 
         const dto: LoginRequestDTO = {
 
@@ -244,17 +294,29 @@ export class AuthController {
             password: req.body.password,
 
             role: req.body.role
+
         };
+
 
         const result =
             await this.loginUseCase.execute(dto);
 
-        this.setRefreshTokenCookie(
+
+        // Create refresh cookie based on account role
+
+        setRefreshCookie(
+
             res,
+
+            result.account.role,
+
             result.refreshToken
+
         );
 
+
         res.setHeader("Cache-Control", "no-store");
+
 
         res.status(200).json({
 
@@ -267,8 +329,11 @@ export class AuthController {
                 accessToken: result.accessToken,
 
                 account: result.account
+
             }
+
         });
+
     };
 
 
@@ -277,25 +342,34 @@ export class AuthController {
     // ========================================
 
     verifyOtp = async (
+
         req: Request,
+
         res: Response
+
     ): Promise<void> => {
+
 
         const dto: VerifyOtpRequestDTO = {
 
             email: req.body.email,
 
             otp: req.body.otp
+
         };
 
+
         await this.verifyOtpUseCase.execute(dto);
+
 
         res.status(200).json({
 
             success: true,
 
             message: "Email verified successfully"
+
         });
+
     };
 
 
@@ -304,16 +378,23 @@ export class AuthController {
     // ========================================
 
     resendOtp = async (
+
         req: Request,
+
         res: Response
+
     ): Promise<void> => {
+
 
         const dto: ResendOtpRequestDTO = {
 
             email: req.body.email
+
         };
 
+
         await this.resendOtpUseCase.execute(dto);
+
 
         res.status(200).json({
 
@@ -321,7 +402,9 @@ export class AuthController {
 
             message:
                 "If the account requires verification, an OTP will be sent."
+
         });
+
     };
 
 
@@ -330,16 +413,23 @@ export class AuthController {
     // ========================================
 
     forgotPassword = async (
+
         req: Request,
+
         res: Response
+
     ): Promise<void> => {
+
 
         const dto: ForgotPasswordRequestDTO = {
 
             email: req.body.email
+
         };
 
+
         await this.forgotPasswordUseCase.execute(dto);
+
 
         res.status(200).json({
 
@@ -347,7 +437,9 @@ export class AuthController {
 
             message:
                 "If an eligible account exists, a password reset OTP will be sent."
+
         });
+
     };
 
 
@@ -356,9 +448,13 @@ export class AuthController {
     // ========================================
 
     resetPassword = async (
+
         req: Request,
+
         res: Response
+
     ): Promise<void> => {
+
 
         const dto: ResetPasswordRequestDTO = {
 
@@ -369,18 +465,27 @@ export class AuthController {
             newPassword: req.body.newPassword,
 
             confirmPassword: req.body.confirmPassword
+
         };
+
 
         await this.resetPasswordUseCase.execute(dto);
 
-        this.clearRefreshTokenCookie(res);
+
+        // Password reset must revoke sessions belonging
+        // to the account whose password was changed.
+        //
+        // Do not clear every role's refresh cookie.
+
 
         res.status(200).json({
 
             success: true,
 
             message: "Password reset successfully"
+
         });
+
     };
 
 
@@ -389,24 +494,68 @@ export class AuthController {
     // ========================================
 
     refreshToken = async (
+
         req: Request,
+
         res: Response
+
     ): Promise<void> => {
 
+
+        // Validate requested role
+
+        const { role } =
+            sessionRoleSchema.parse(req.body);
+
+
+        // Get refresh token belonging to this role
+
         const refreshToken =
-            this.getRefreshToken(req);
+            this.getRefreshToken(req, role);
+
+
+        // Refresh the role-specific session
 
         const result =
             await this.refreshTokenUseCase.execute({
-                refreshToken
+
+                refreshToken,
+
+                role
+
             });
 
-        this.setRefreshTokenCookie(
+
+        // Additional defensive role validation
+
+        if (result.account.role !== role) {
+
+            throw new AppError(
+
+                "Session role does not match",
+
+                "INVALID_SESSION_ROLE"
+
+            );
+
+        }
+
+
+        // Replace only this role's refresh cookie
+
+        setRefreshCookie(
+
             res,
+
+            role,
+
             result.refreshToken
+
         );
 
+
         res.setHeader("Cache-Control", "no-store");
+
 
         res.status(200).json({
 
@@ -419,8 +568,11 @@ export class AuthController {
                 accessToken: result.accessToken,
 
                 account: result.account
+
             }
+
         });
+
     };
 
 
@@ -429,29 +581,61 @@ export class AuthController {
     // ========================================
 
     logout = async (
+
         req: Request,
+
         res: Response
+
     ): Promise<void> => {
 
-        const result = refreshTokenSchema.safeParse(
-            req.cookies?.[this.cookieName]
-        );
+
+        // Validate requested role
+
+        const { role } =
+            sessionRoleSchema.parse(req.body);
+
+
+        // Get only the requested role's cookie
+
+        const refreshToken =
+            getRefreshCookie(req, role);
+
+
+        const result =
+            refreshTokenSchema.safeParse(refreshToken);
+
+
+        // Revoke only this role's session
 
         if (result.success) {
 
             await this.logoutUseCase.execute({
 
-                refreshToken: result.data
+                refreshToken: result.data,
+
+                role
+
             });
+
         }
 
-        this.clearRefreshTokenCookie(res);
+
+        // Clear only the requested role's cookie
+
+        clearRefreshCookie(res, role);
+
+
+        res.setHeader("Cache-Control", "no-store");
+
 
         res.status(200).json({
 
             success: true,
 
             message: "Logout successful"
+
         });
+
     };
+
 }

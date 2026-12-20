@@ -18,6 +18,9 @@ import {
     generalRateLimiter
 } from "./presentation/middlewares/rateLimitMiddleware";
 
+import { createAdminAccountRoutes } from
+    "./presentation/routes/adminAccountRoutes";
+
 
 const app = express();
 
@@ -114,12 +117,16 @@ app.get("/health", (_req, res) => {
     });
 });
 
+// Admin account routes
+app.use("/api/v1/auth/admin", createAdminAccountRoutes());
 
 // ========================================
 // Authentication routes
 // ========================================
 
 app.use("/api/v1/auth", authRoutes);
+
+
 
 
 // ========================================

@@ -36,6 +36,14 @@ import { SessionService } from "../infrastructure/services/SessionService";
 
 import { RabbitMQPublisher } from "../infrastructure/messaging/RabbitMQPublisher";
 
+import type {
+    IAdminAccountRepository
+} from "../domain/repositories/IAdminAccountRepository";
+
+import {
+    AdminAccountRepository
+} from "../infrastructure/repositories/AdminAccountRepository";
+
 // Repository registration
 
 container.registerSingleton<IAccountRepository>(
@@ -68,6 +76,15 @@ container.registerSingleton<IEmailService>(
 container.registerSingleton<ISessionService>(
     TOKENS.SessionService,
     SessionService
+);
+
+
+container.registerSingleton<IAdminAccountRepository>(
+
+    TOKENS.AdminAccountRepository,
+
+    AdminAccountRepository
+
 );
 
 // RabbitMQ registration

@@ -5,5 +5,6 @@ export const TOKENS = {
     OtpService: Symbol("OtpService"),
     EmailService: Symbol("EmailService"),
     SessionService: Symbol("SessionService"),
-    EventPublisher: Symbol("EventPublisher")
+    EventPublisher: Symbol("EventPublisher"),
+    AdminAccountRepository: Symbol.for( "AdminAccountRepository"),
 } as const;

@@ -50,12 +50,14 @@ export interface ResetPasswordRequestDTO {
 
 export interface RefreshTokenRequestDTO {
     refreshToken: string;
+    role: Role;
 }
 
 
 
 export interface LogoutRequestDTO {
     refreshToken: string;
+    role: Role;
 }
 
 
