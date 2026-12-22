@@ -1,5 +1,24 @@
+# Dependencies
 node_modules/
-**/dist/
-coverage/
-*.log
+
+# Build output
+dist/
+build/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# RSA keys
 *.pem
+*.key
+
+# Logs
+*.log
+
+# Turborepo
+.turbo/
+
+# Testing
+coverage/
