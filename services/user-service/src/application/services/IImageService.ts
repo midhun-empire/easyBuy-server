@@ -1,14 +1,7 @@
-import type {
-    ProfileImage
-} from "../../domain/entities/User";
+import type { ProfileImage } from "../../domain/entities/User";
 
 export interface IImageService {
+  upload(buffer: Buffer): Promise<ProfileImage>;
 
-    upload(
-        buffer: Buffer
-    ): Promise<ProfileImage>;
-
-    delete(
-        publicId: string
-    ): Promise<void>;
+  delete(publicId: string): Promise<void>;
 }

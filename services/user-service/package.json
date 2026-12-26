@@ -22,6 +22,7 @@
     },
     "dependencies": {
         "@easybuy/common": "^1.0.0",
+        "axios": "^1.23.0",
         "cloudinary": "^2.12.0",
         "multer": "^2.5.0"
     }

@@ -1,31 +1,37 @@
 import { container } from "tsyringe";
 
-import type {
-    IUserRepository
-} from "../domain/repositories/IUserRepository";
+//repo
 
-import type {
-    IImageService
-} from "../application/services/IImageService";
+import type { IUserRepository } from "../domain/repositories/IUserRepository";
 
-import {
-    UserRepository
-} from "../infrastructure/repositories/UserRepository";
+import { UserRepository } from "../infrastructure/repositories/UserRepository";
 
-import {
-    CloudinaryImageService
-} from "../infrastructure/services/CloudinaryImageService";
+//services
+
+import type { IImageService } from "../application/services/IImageService";
+
+import { CloudinaryImageService } from "../infrastructure/services/CloudinaryImageService";
+import {IAdminCustomerClient} from "../application/services/IAdminCustomerClient";
+import {AdminCustomerHttpClient} from "../infrastructure/services/AdminCustomerHttpClient";
 
 import { TOKENS } from "./tokens";
 
+
+
+
+container.registerSingleton<IAdminCustomerClient>(
+  TOKENS.AdminCustomerClient,
+  AdminCustomerHttpClient,
+);
+
 container.registerSingleton<IUserRepository>(
-    TOKENS.UserRepository,
-    UserRepository
+  TOKENS.UserRepository,
+  UserRepository,
 );
 
 container.registerSingleton<IImageService>(
-    TOKENS.ImageService,
-    CloudinaryImageService
+  TOKENS.ImageService,
+  CloudinaryImageService,
 );
 
 export { container };

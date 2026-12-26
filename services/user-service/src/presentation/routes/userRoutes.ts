@@ -2,58 +2,36 @@ import { Router } from "express";
 
 import { container } from "tsyringe";
 
-import {
-    UserController
-} from "../controllers/UserController";
+import { UserController } from "../controllers/UserController";
 
-import {
-    authenticate,
-    authorizeCustomer
-} from "../middlewares/authMiddleware";
+import { authenticate, authorizeCustomer } from "../middlewares/authMiddleware";
 
-import {
-    uploadProfileImage
-} from "../middlewares/uploadMiddleware";
+import { uploadProfileImage } from "../middlewares/uploadMiddleware";
 
 export function createUserRoutes(): Router {
+  const router = Router();
 
-    const router = Router();
+  const controller = container.resolve(UserController);
 
-    const controller =
-        container.resolve(UserController);
+  router.use(authenticate, authorizeCustomer);
 
-    router.use(
-        authenticate,
-        authorizeCustomer
-    );
+  router.use((_req, res, next) => {
+    res.setHeader("Cache-Control", "no-store");
 
-    router.use((_req, res, next) => {
+    next();
+  });
 
-        res.setHeader("Cache-Control", "no-store");
+  router.get("/profile", controller.getProfile);
 
-        next();
-    });
+  router.patch("/profile", controller.updateProfile);
 
-    router.get(
-        "/profile",
-        controller.getProfile
-    );
+  router.post(
+    "/profile/image",
+    uploadProfileImage,
+    controller.uploadProfileImage,
+  );
 
-    router.patch(
-        "/profile",
-        controller.updateProfile
-    );
+  router.delete("/profile/image", controller.deleteProfileImage);
 
-    router.post(
-        "/profile/image",
-        uploadProfileImage,
-        controller.uploadProfileImage
-    );
-
-    router.delete(
-        "/profile/image",
-        controller.deleteProfileImage
-    );
-
-    return router;
+  return router;
 }

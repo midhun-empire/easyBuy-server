@@ -10,154 +10,104 @@ import { env } from "./infrastructure/config/env";
 
 import authRoutes from "./presentation/routes/authRoutes";
 
-import {
-    errorMiddleware
-} from "./presentation/middlewares/errorMiddleware";
+import { errorMiddleware } from "./presentation/middlewares/errorMiddleware";
 
-import {
-    generalRateLimiter
-} from "./presentation/middlewares/rateLimitMiddleware";
+import { generalRateLimiter } from "./presentation/middlewares/rateLimitMiddleware";
 
-import { createAdminAccountRoutes } from
-    "./presentation/routes/adminAccountRoutes";
+import { createAdminAccountRoutes } from "./presentation/routes/adminAccountRoutes";
 
-    import {
-    createContactChangeRoutes
-} from "./presentation/routes/contactChangeRoutes";
+import { createContactChangeRoutes } from "./presentation/routes/contactChangeRoutes";
 
+import { createInternalCustomerRoutes } from "./presentation/routes/internalCustomerRoutes";
 
 const app = express();
 
-
-// ========================================
 // Disable unnecessary Express information
-// ========================================
 
 app.disable("x-powered-by");
 
-
-// ========================================
 // Security headers
-// ========================================
 
 app.use(helmet());
 
-
-// ========================================
 // CORS configuration
-// ========================================
 
 app.use(
-    cors({
+  cors({
+    origin: env.CORS_ORIGIN,
 
-        origin: env.CORS_ORIGIN,
+    credentials: true,
 
-        credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
 
-        methods: [
-            "GET",
-            "POST",
-            "PUT",
-            "PATCH",
-            "DELETE",
-            "OPTIONS"
-        ],
-
-        allowedHeaders: [
-            "Content-Type",
-            "Authorization"
-        ]
-    })
+    allowedHeaders: ["Content-Type", "Authorization"],
+  }),
 );
 
 
-// ========================================
 // General rate limiting
-// ========================================
 
 app.use("/api", generalRateLimiter);
 
-
-// ========================================
 // Request body parsing
-// ========================================
 
 app.use(
-    express.json({
-        limit: "100kb"
-    })
+  express.json({
+    limit: "100kb",
+  }),
 );
 
 app.use(
-    express.urlencoded({
-        extended: false,
-        limit: "100kb"
-    })
+  express.urlencoded({
+    extended: false,
+    limit: "100kb",
+  }),
 );
 
-
-// ========================================
 // Cookie parser
-// ========================================
 
 app.use(cookieParser());
 
-
-// ========================================
 // Health check
-// ========================================
 
 app.get("/health", (_req, res) => {
+  res.status(200).json({
+    success: true,
 
-    res.status(200).json({
+    service: "auth-service",
 
-        success: true,
+    status: "running",
 
-        service: "auth-service",
-
-        status: "running",
-
-        timestamp: new Date().toISOString()
-    });
+    timestamp: new Date().toISOString(),
+  });
 });
 
 // Admin account routes
 app.use("/api/v1/auth/admin", createAdminAccountRoutes());
+app.use("/internal/customers", createInternalCustomerRoutes());
 
-// ========================================
 // Authentication routes
-// ========================================
 
 app.use("/api/v1/auth", authRoutes);
 
-app.use(
-    "/api/v1/auth",
-    createContactChangeRoutes()
-);
+app.use("/api/v1/auth", createContactChangeRoutes());
 
-
-// ========================================
 // Route not found
-// ========================================
 
 app.use((_req, res) => {
+  res.status(404).json({
+    success: false,
 
-    res.status(404).json({
+    message: "Route not found",
 
-        success: false,
-
-        message: "Route not found",
-
-        code: "ROUTE_NOT_FOUND"
-    });
+    code: "ROUTE_NOT_FOUND",
+  });
 });
 
 
-// ========================================
 // Global error middleware
-// ========================================
+
 
 app.use(errorMiddleware);
-
 
 export default app;

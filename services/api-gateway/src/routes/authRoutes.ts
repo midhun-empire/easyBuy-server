@@ -21,9 +21,7 @@ const router = Router();
 const authProxy = createServiceProxy(SERVICES.AUTH);
 
 
-// ========================================
-// PUBLIC AUTHENTICATION ROUTES
-// ========================================
+
 
 
 router.post(
@@ -137,9 +135,6 @@ router.post(
 );
 
 
-// ========================================
-// ADMIN ACCOUNT MANAGEMENT ROUTES
-// ========================================
 
 
 router.get(

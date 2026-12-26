@@ -36,7 +36,7 @@ export class LogoutUseCase {
     ): Promise<void> {
 
 
-        // 1. Find existing session
+     
 
         const session =
             await this.sessionService.findByRefreshToken(
@@ -44,7 +44,6 @@ export class LogoutUseCase {
             );
 
 
-        // Already logged out or session expired
 
         if (!session) {
 
@@ -53,7 +52,7 @@ export class LogoutUseCase {
         }
 
 
-        // 2. Retrieve associated account
+        
 
         const account =
             await this.accountRepository.findById(
@@ -61,7 +60,7 @@ export class LogoutUseCase {
             );
 
 
-        // Revoke orphaned session
+        
 
         if (!account) {
 
@@ -74,7 +73,7 @@ export class LogoutUseCase {
         }
 
 
-        // 3. Validate session role
+       
 
         if (account.role !== data.role) {
 
@@ -86,7 +85,7 @@ export class LogoutUseCase {
         }
 
 
-        // 4. Revoke only the requested session
+       
 
         await this.sessionService.revoke(
             session.id

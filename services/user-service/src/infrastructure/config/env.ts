@@ -28,7 +28,9 @@ const envSchema = z.object({
 
     CLOUDINARY_API_SECRET: z.string().min(1),
 
-    CORS_ORIGIN: z.string().url()
+    CORS_ORIGIN: z.string().url(),
+
+    AUTH_SERVICE_URL: z.string().url(),
 });
 
 const result = envSchema.safeParse(process.env);
