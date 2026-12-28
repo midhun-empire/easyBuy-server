@@ -7,7 +7,7 @@
   ],
   "scripts": {
     "build:common": "npm run build --workspace=@easybuy/common",
-    "dev:backend": "turbo run dev --filter=./services/auth-service --filter=./services/api-gateway --filter=./services/user-service",
+    "dev:backend": "turbo run dev --filter=./services/auth-service --filter=./services/api-gateway --filter=./services/user-service --filter=./services/vendor-service",
     "build:auth": "npm run build:common && npm run build --workspace=auth-service"
   },
   "dependencies": {

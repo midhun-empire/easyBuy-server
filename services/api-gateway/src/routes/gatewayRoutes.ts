@@ -107,10 +107,19 @@ router.use(
 // VENDOR SERVICE
 // ========================================
 
+const vendorProxy = createServiceProxy(
+    SERVICES.VENDOR
+);
+
 router.use(
+
     SERVICES.VENDOR.path,
+
     authenticate,
-    createServiceProxy(SERVICES.VENDOR),
+
+    authorize("VENDOR"),
+
+    vendorProxy
 );
 
 // ========================================
